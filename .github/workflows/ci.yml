@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restaurar, compilar y probar
+        run: |
+          if ls *.sln >/dev/null 2>&1; then
+            dotnet restore
+            dotnet build --no-restore -c Release
+            dotnet test --no-build -c Release
+          else
+            echo "Aún no existe una solución .sln; se omite la compilación."
+          fi
