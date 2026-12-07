@@ -1,4 +1,5 @@
 using Amediccal.Web.Data;
+using Amediccal.Web.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,8 @@ if (!string.IsNullOrWhiteSpace(connectionString))
         options => options.UseSqlServer(connectionString));
 }
 
+builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -42,33 +45,19 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-if (!string.IsNullOrWhiteSpace(connectionString))
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AmediccalDbContext>();
+    var healthService = scope.ServiceProvider.GetRequiredService<IDatabaseHealthService>();
+    var healthStatus = await healthService.CheckAsync();
 
-    try
+    if (healthStatus.IsConnected)
     {
-        if (db.Database.CanConnect())
-        {
-            app.Logger.LogInformation("Conexion a AmediccalDB establecida.");
-        }
-        else
-        {
-            app.Logger.LogWarning("No fue posible establecer conexion con AmediccalDB.");
-        }
+        app.Logger.LogInformation("{Message}", healthStatus.Message);
     }
-    catch (Exception exception)
+    else
     {
-        app.Logger.LogWarning(
-            exception,
-            "No fue posible conectar con SQL Server. Verifique Docker, la cadena de conexion y MSSQL_SA_PASSWORD.");
+        app.Logger.LogWarning("{Message}", healthStatus.Message);
     }
-}
-else
-{
-    app.Logger.LogWarning(
-        "AmediccalDB no esta configurada. Defina ConnectionStrings:Amediccal o MSSQL_SA_PASSWORD.");
 }
 
 app.Run();
