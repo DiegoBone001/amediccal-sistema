@@ -1,0 +1,13 @@
+@{
+    var code = ViewData["StatusCode"]?.ToString();
+    ViewData["Title"] = "Página no disponible";
+}
+
+<div class="alert alert-warning" role="alert">
+    <h1 class="h4">No se pudo mostrar la solicitud</h1>
+    <p class="mb-0">
+        Código HTTP: <strong>@code</strong>. Verifique la dirección o vuelva al inicio.
+    </p>
+</div>
+
+<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
