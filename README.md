@@ -29,5 +29,21 @@ docker compose up -d            # SQL Server en localhost:1433
 ```
 Luego ejecute `database/001_schema.sql` con SSMS, Azure Data Studio o `sqlcmd`.
 
+### Ejecutar la aplicación
+```bash
+dotnet restore
+dotnet build Amediccal.sln
+dotnet run --project src/Amediccal.Web
+```
+
+Configure la contraseña sin escribirla en `appsettings.json`:
+
+```powershell
+$env:MSSQL_SA_PASSWORD = "CambiaEstaClave_123"
+dotnet run --project src/Amediccal.Web
+```
+
+También puede usar una cadena completa mediante `ConnectionStrings__Amediccal`.
+
 ## Flujo de trabajo
 Ver [CONTRIBUTING.md](CONTRIBUTING.md).
