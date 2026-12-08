@@ -2,37 +2,100 @@
     ViewData["Title"] = "Inicio";
 }
 
-<section class="amediccal-hero p-4 rounded-3">
-    <span class="amediccal-kicker">Amediccal Center</span>
-    <h1 class="display-6 mt-2">Sistema de historia clínica y gestión administrativa</h1>
-    <p class="lead">
-        Acceso centralizado a usuarios, pacientes, admisión, atención y cobros.
-    </p>
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Panel principal</span>
+        <h1>Gestión clínica integral</h1>
+        <p>Acceso centralizado a la atención, administración y registro de pacientes.</p>
+    </div>
+    <span class="status-pill">
+        <span class="status-dot"></span>
+        Sistema operativo
+    </span>
+</div>
+
+<section class="dashboard-hero" aria-labelledby="welcome-title">
+    <div class="hero-content">
+        <span class="hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 21s-7-4.35-7-10A4 4 0 0 1 12 8.15 4 4 0 0 1 19 11c0 5.65-7 10-7 10z"></path>
+                <path d="M12 8v7M8.5 11.5h7"></path>
+            </svg>
+        </span>
+        <div>
+            <span class="hero-kicker">Amediccal Center</span>
+            <h2 id="welcome-title">Bienvenido al sistema</h2>
+            <p>Seleccione un módulo para gestionar la información clínica y administrativa.</p>
+        </div>
+    </div>
 </section>
 
-<div class="row g-3 mt-1">
-    <div class="col-md-4">
-        <article class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">Admisión</h2>
-                <p class="mb-0">Registro y búsqueda rápida de pacientes.</p>
+<section class="metrics-grid" aria-label="Resumen operativo">
+    <article class="metric-card">
+        <span class="metric-label">Usuarios</span>
+        <strong>Administración</strong>
+        <span>Roles y permisos</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Pacientes</span>
+        <strong>Registro clínico</strong>
+        <span>Admisión e identificación</span>
+    </article>
+    <article class="metric-card">
+        <span class="metric-label">Atención</span>
+        <strong>Signos vitales</strong>
+        <span>Seguimiento por visita</span>
+    </article>
+</section>
+
+<section class="module-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Accesos rápidos</span>
+            <h2>Módulos del sistema</h2>
+        </div>
+    </div>
+
+    <div class="module-grid">
+        <article class="module-card">
+            <div class="module-icon admission-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="9" cy="7" r="3"></circle>
+                    <path d="M3 21v-2a6 6 0 0 1 12 0v2M17 8h4M19 6v4"></path>
+                </svg>
             </div>
+            <div>
+                <h3>Pacientes y admisión</h3>
+                <p>Registro, búsqueda, datos de contacto y ingreso a atención.</p>
+            </div>
+            <span class="module-action">Módulo principal</span>
+        </article>
+
+        <article class="module-card">
+            <div class="module-icon users-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="9" cy="8" r="3"></circle>
+                    <path d="M3 19v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M17 13a5 5 0 0 1 4 5v1"></path>
+                </svg>
+            </div>
+            <div>
+                <h3>Usuarios y roles</h3>
+                <p>Accesos, permisos, cuentas y auditoría de operaciones.</p>
+            </div>
+            <span class="module-action">Administración</span>
+        </article>
+
+        <article class="module-card">
+            <div class="module-icon clinical-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 3h11l3 3v15H5zM16 3v4h4M8 11h8M8 15h8M8 19h5"></path>
+                </svg>
+            </div>
+            <div>
+                <h3>Historia clínica</h3>
+                <p>Signos vitales, evolución clínica y datos del paciente.</p>
+            </div>
+            <span class="module-action">Atención médica</span>
         </article>
     </div>
-    <div class="col-md-4">
-        <article class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">Atención médica</h2>
-                <p class="mb-0">Historia clínica, signos vitales y evolución.</p>
-            </div>
-        </article>
-    </div>
-    <div class="col-md-4">
-        <article class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h2 class="h5">Administración</h2>
-                <p class="mb-0">Usuarios, permisos, citas y validación de cobros.</p>
-            </div>
-        </article>
-    </div>
-</div>
+</section>

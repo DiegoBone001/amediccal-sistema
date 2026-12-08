@@ -1,9 +1,24 @@
 ﻿@{
     ViewData["Title"] = "Información";
 }
-<h1 class="h2">@ViewData["Title"]</h1>
 
-<p>
-    Este sistema maneja información clínica y administrativa. El acceso debe estar limitado
-    al personal autorizado y los datos reales no deben subir al repositorio de código.
-</p>
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Seguridad y uso</span>
+        <h1>@ViewData["Title"]</h1>
+        <p>Lineamientos para el manejo responsable de la información.</p>
+    </div>
+</div>
+
+<section class="content-card privacy-card">
+    <h2>Protección de la información</h2>
+    <p>
+        Este sistema maneja información clínica y administrativa. El acceso debe estar limitado
+        al personal autorizado y los datos reales no deben subir al repositorio de código.
+    </p>
+    <ul class="professional-list">
+        <li>Utilice datos ficticios durante el desarrollo y las pruebas.</li>
+        <li>Acceda únicamente a la información necesaria para su responsabilidad.</li>
+        <li>Proteja las credenciales y no las registre en archivos o mensajes.</li>
+    </ul>
+</section>

@@ -3,14 +3,19 @@
     ViewData["Title"] = "Error";
 }
 
-<h1 class="text-danger">Ocurrió un error</h1>
-<p>No se pudo completar la solicitud. Puede volver al inicio o intentar nuevamente.</p>
-
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Identificador de seguimiento:</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+<div class="state-page">
+    <div class="state-card">
+        <span class="state-icon state-icon-error" aria-hidden="true">!</span>
+        <span class="eyebrow">Error del sistema</span>
+        <h1>Ocurrió un problema</h1>
+        <p>No se pudo completar la solicitud. Puede volver al inicio o intentar nuevamente.</p>
+        @if (Model.ShowRequestId)
+        {
+            <div class="trace-row">
+                <span>Identificador</span>
+                <code>@Model.RequestId</code>
+            </div>
+        }
+        <a class="btn app-primary-btn" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    </div>
+</div>

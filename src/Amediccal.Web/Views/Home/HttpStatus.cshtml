@@ -3,11 +3,12 @@
     ViewData["Title"] = "Página no disponible";
 }
 
-<div class="alert alert-warning" role="alert">
-    <h1 class="h4">No se pudo mostrar la solicitud</h1>
-    <p class="mb-0">
-        Código HTTP: <strong>@code</strong>. Verifique la dirección o vuelva al inicio.
-    </p>
+<div class="state-page">
+    <div class="state-card">
+        <span class="state-icon state-icon-warning" aria-hidden="true">?</span>
+        <span class="eyebrow">Solicitud no disponible</span>
+        <h1>No se pudo mostrar esta página</h1>
+        <p>Código HTTP: <strong>@code</strong>. Verifique la dirección o vuelva al inicio.</p>
+        <a class="btn app-primary-btn" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    </div>
 </div>
-
-<a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
