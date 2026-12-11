@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Amediccal Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Amediccal.Web.styles.css" asp-append-version="true" />
@@ -14,7 +15,7 @@
             <div class="container-fluid app-container">
                 <a class="navbar-brand app-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <span class="brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" role="img">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"></path>
                         </svg>
                     </span>
@@ -28,12 +29,9 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavigation">
-                    <ul class="navbar-nav ms-auto app-navigation">
+                    <ul class="navbar-nav ms-auto app-navigation align-items-lg-center">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Información</a>
                         </li>
                         <li class="nav-item ms-lg-3">
                             <span class="session-chip" title="Usuario actual">
