@@ -25,6 +25,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 
 var app = builder.Build();
+builder.Services.AddSingleton<IServicioClaves, ServicioClaves>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
