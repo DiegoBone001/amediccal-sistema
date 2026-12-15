@@ -1,0 +1,71 @@
+using System.Security.Claims;
+using Amediccal.Web.Models;
+using Amediccal.Web.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Amediccal.Web.Controllers;
+
+[AllowAnonymous]
+public class CuentaController : Controller
+{
+    private readonly IServicioAutenticacion _autenticacion;
+    private readonly ILogger<CuentaController> _logger;
+
+    public CuentaController(IServicioAutenticacion autenticacion, ILogger<CuentaController> logger)
+    {
+        _autenticacion = autenticacion;
+        _logger = logger;
+    }
+
+    [HttpGet]
+    public IActionResult Login(string? returnUrl = null)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        return View(new LoginViewModel { ReturnUrl = returnUrl });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(LoginViewModel modelo)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(modelo);
+        }
+
+        var usuario = await _autenticacion.ValidarCredencialesAsync(modelo.NombreUsuario, modelo.Clave);
+        if (usuario is null)
+        {
+            _logger.LogWarning("Intento de inicio de sesión fallido.");
+            modelo.Clave = string.Empty;
+            ModelState.AddModelError(string.Empty, "Usuario o clave incorrectos.");
+            return View(modelo);
+        }
+
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
+            new(ClaimTypes.Name, usuario.NombreUsuario),
+            new(ClaimTypes.Role, usuario.Rol?.Nombre ?? string.Empty)
+        };
+        var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identidad));
+
+        if (!string.IsNullOrEmpty(modelo.ReturnUrl) && Url.IsLocalUrl(modelo.ReturnUrl))
+        {
+            return LocalRedirect(modelo.ReturnUrl);
+        }
+
+        return RedirectToAction("Index", "Home");
+    }
+}
