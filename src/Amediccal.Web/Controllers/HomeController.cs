@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using Amediccal.Web.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Amediccal.Web.Controllers;
 
@@ -13,30 +13,19 @@ public class HomeController : Controller
         _logger = logger;
     }
 
-    public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+    public IActionResult Index() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        _logger.LogWarning(
-            "Se produjo un error de procesamiento. RequestId: {RequestId}",
-            Activity.Current?.Id ?? HttpContext.TraceIdentifier);
-
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        var requestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+        _logger.LogError("Error no controlado. Referencia: {RequestId}", requestId);
+        return View(new ErrorViewModel { RequestId = requestId });
     }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult HttpStatus(int code)
     {
-        ViewData["StatusCode"] = code;
-        return View();
+        _logger.LogWarning("Respuesta HTTP {Code} mostrada al usuario", code);
+        return View(code);
     }
 }

@@ -1,14 +1,11 @@
+@model int
 @{
-    var code = ViewData["StatusCode"]?.ToString();
-    ViewData["Title"] = "Página no disponible";
+    ViewData["Title"] = Model == 404 ? "Página no encontrada" : "No se pudo mostrar la página";
 }
 
-<div class="state-page">
-    <div class="state-card">
-        <span class="state-icon state-icon-warning" aria-hidden="true">?</span>
-        <span class="eyebrow">Solicitud no disponible</span>
-        <h1>No se pudo mostrar esta página</h1>
-        <p>Código HTTP: <strong>@code</strong>. Verifique la dirección o vuelva al inicio.</p>
-        <a class="btn app-primary-btn" asp-controller="Home" asp-action="Index">Volver al inicio</a>
-    </div>
+<div class="text-center py-5">
+    <p class="display-4 fw-bold text-secondary mb-2">@Model</p>
+    <h1 class="h3 fw-bold">@(Model == 404 ? "No encontramos esa página" : "No pudimos mostrar esta página")</h1>
+    <p class="text-secondary">@(Model == 403 ? "No tienes permiso para entrar aquí." : "Revisa la dirección o vuelve al inicio.")</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
 </div>
