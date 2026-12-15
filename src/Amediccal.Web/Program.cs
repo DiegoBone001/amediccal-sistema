@@ -23,9 +23,9 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 }
 
 builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
+builder.Services.AddSingleton<IServicioClaves, ServicioClaves>();
 
 var app = builder.Build();
-builder.Services.AddSingleton<IServicioClaves, ServicioClaves>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -60,5 +60,10 @@ using (var scope = app.Services.CreateScope())
         app.Logger.LogWarning("{Message}", healthStatus.Message);
     }
 }
-
+if (app.Environment.IsDevelopment())
+{
+    using var ambitoDesarrollo = app.Services.CreateScope();
+    await AdministradorDesarrollo.CrearSiHaceFaltaAsync(
+        ambitoDesarrollo.ServiceProvider, app.Configuration, app.Logger);
+}
 app.Run();
