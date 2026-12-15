@@ -30,6 +30,14 @@ public class CuentaController : Controller
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
+    
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return RedirectToAction(nameof(Login));
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
