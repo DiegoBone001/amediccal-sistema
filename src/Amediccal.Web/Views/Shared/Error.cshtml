@@ -1,0 +1,14 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="text-center py-5">
+    <h1 class="h2 fw-bold">Ocurrió un problema</h1>
+    <p class="text-secondary">No pudimos completar la acción. Intenta de nuevo. Si el problema continúa, avisa al administrador.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-secondary">Código de referencia: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>

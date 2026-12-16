@@ -15,10 +15,10 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Restaurar, compilar y probar
         run: |
-          if ls *.sln >/dev/null 2>&1; then
-            dotnet restore
-            dotnet build --no-restore -c Release
-            dotnet test --no-build -c Release
+          if ls Amediccal.sln >/dev/null 2>&1; then
+            dotnet restore Amediccal.sln
+            dotnet build Amediccal.sln --no-restore -c Release
+            dotnet test Amediccal.sln --no-build -c Release
           else
             echo "Aún no existe una solución .sln; se omite la compilación."
           fi

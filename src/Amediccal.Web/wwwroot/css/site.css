@@ -1,0 +1,27 @@
+a { color: #0F6E6E; }
+a:hover { color: #0A4F4F; }
+
+.btn-primary { color: #fff; background-color: #0F6E6E; border-color: #0F6E6E; }
+.btn-primary:hover { background-color: #0A4F4F; border-color: #0A4F4F; }
+
+.app-body { background: #F3F7F7; color: #12302F; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+.app-container { max-width: 1200px; margin: 0 auto; width: 100%; }
+.app-header { background: #0E3B3B; }
+a.app-brand { display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-align: left; word-break: normal; white-space: nowrap; }
+.app-brand small { display: block; color: #9FD3CF; font-size: 12px; line-height: 1; }
+.app-brand strong { font-size: 18px; line-height: 1.1; }
+.brand-mark { width: 36px; height: 36px; border-radius: 8px; background: #0F6E6E; display: flex; align-items: center; justify-content: center; }
+.brand-mark svg { width: 20px; height: 20px; fill: #FFFFFF; }
+.app-navigation .nav-link { color: #D5EAE8; padding: 8px 14px; border-radius: 8px; }
+.app-navigation .nav-link:hover { color: #FFFFFF; background: #1C5A59; }
+.session-chip { display: flex; align-items: center; gap: 10px; color: #FFFFFF; }
+.session-chip small { display: block; color: #9FD3CF; font-size: 11px; line-height: 1; }
+.session-avatar { width: 34px; height: 34px; border-radius: 50%; background: #1C5A59; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; }
+.app-main { flex: 1; padding: 32px 0; }
+.app-footer { border-top: 1px solid #D5E2E2; padding: 16px 0; font-size: 13px; color: #4B6261; }
+
+.module-card { display: block; height: 100%; background: #FFFFFF; border: 1px solid #D5E2E2; border-radius: 14px; padding: 24px; color: #12302F; text-decoration: none; }
+.module-card:hover { border-color: #0F6E6E; color: #12302F; }
+.module-card .module-number { font-size: 13px; font-weight: 600; color: #0F6E6E; }
+.module-card h2 { font-size: 19px; font-weight: 700; margin: 4px 0 8px; }
+.module-card p { margin: 0; font-size: 14px; color: #4B6261; line-height: 1.5; }

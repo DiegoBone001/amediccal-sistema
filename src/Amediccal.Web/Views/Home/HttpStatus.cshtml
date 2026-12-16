@@ -1,0 +1,11 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Página no encontrada" : "No se pudo mostrar la página";
+}
+
+<div class="text-center py-5">
+    <p class="display-4 fw-bold text-secondary mb-2">@Model</p>
+    <h1 class="h3 fw-bold">@(Model == 404 ? "No encontramos esa página" : "No pudimos mostrar esta página")</h1>
+    <p class="text-secondary">@(Model == 403 ? "No tienes permiso para entrar aquí." : "Revisa la dirección o vuelve al inicio.")</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>
