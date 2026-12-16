@@ -1,15 +1,17 @@
 # Sistema web de historia clínica y gestión administrativa para Amediccal Center
 
 Trabajo de titulación - Tecnológico Universitario Rumiñahui.
-Autores: Diego Bone, Lizbeht Chacasaguay.
+Autores: Diego Bone, Lizbeth Chacasaguay.
 
 ## Alcance
-- Usuarios y roles (admin, atención, enfermería, doctor, financiero, paciente)
-- Pacientes y admisión
-- Agendamiento por especialidad, servicio y disponibilidad del doctor
-- Cobros anticipados con validación manual y recibos
+El sistema lo usa solo el personal de la clínica. Los roles son administrador, admisión, enfermería, doctor y cobros.
+
+- Usuarios y roles, con auditoría de quién consulta o modifica cada historia (LOPDP)
+- Pacientes y admisión, con consentimiento informado
 - Historia clínica (formulario 008 y hoja de evolución y prescripciones)
-- Auditoría de accesos (LOPDP)
+- Cobros: pago anticipado y cobro de la atención, con recibos, tarifa de consulta por franja horaria, conceptos y reporte
+
+Fuera del alcance actual: agenda de citas y disponibilidad de doctores (guardada en `database/futuro/`), portal del paciente y pasarela de pagos.
 
 ## Stack
 C# / ASP.NET Core · SQL Server 2022 · Docker · Git y GitHub
@@ -19,7 +21,8 @@ C# / ASP.NET Core · SQL Server 2022 · Docker · Git y GitHub
 |---|---|
 | `src/` | Código de la aplicación |
 | `tests/` | Pruebas automatizadas |
-| `database/` | Scripts SQL numerados (`001_schema.sql`, ...) |
+| `database/` | Scripts SQL numerados (`001_schema.sql`, `002_ajusta_alcance.sql`, ...) |
+| `database/futuro/` | Scripts de funciones fuera del alcance actual |
 | `docs/` | Documentación y diagrama ER (`docs/er`) |
 
 ## Puesta en marcha
@@ -27,7 +30,7 @@ C# / ASP.NET Core · SQL Server 2022 · Docker · Git y GitHub
 cp .env.example .env            # defina una contraseña propia en .env
 docker compose up -d            # SQL Server en localhost:1433
 ```
-Luego ejecute `database/001_schema.sql` con SSMS, Azure Data Studio o `sqlcmd`.
+Ejecute en orden `database/001_schema.sql` y `database/002_ajusta_alcance.sql` con SSMS, Azure Data Studio o `sqlcmd`.
 
 ## Flujo de trabajo
 Ver [CONTRIBUTING.md](CONTRIBUTING.md).

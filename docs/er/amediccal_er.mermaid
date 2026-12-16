@@ -1,32 +1,17 @@
 erDiagram
     ROL ||--o{ USUARIO : "tiene"
     USUARIO ||--o{ BITACORA : "genera"
-    USUARIO |o--o| PACIENTE : "cuenta de portal"
     USUARIO ||--o| DOCTOR : "es"
+    PACIENTE ||--o{ BITACORA : "accedido en"
     PACIENTE ||--o{ CONTACTO_PACIENTE : "tiene"
     PACIENTE ||--o{ CONSENTIMIENTO : "otorga"
     CONTACTO_PACIENTE |o--o{ CONSENTIMIENTO : "firma como representante"
-    PACIENTE ||--o{ BITACORA : "accedido en"
 
-    ESPECIALIDAD ||--o{ SERVICIO : "ofrece"
     ESPECIALIDAD ||--o{ DOCTOR_ESPECIALIDAD : "incluye"
     DOCTOR ||--o{ DOCTOR_ESPECIALIDAD : "atiende"
-    DOCTOR ||--o{ HORARIO_DOCTOR : "trabaja"
-    DOCTOR ||--o{ BLOQUEO_AGENDA : "bloquea"
-
-    PACIENTE ||--o{ CITA : "agenda"
-    DOCTOR ||--o{ CITA : "atiende"
-    SERVICIO ||--o{ CITA : "define duracion y tarifa"
-    CITA ||--o{ CITA_BLOQUE : "ocupa"
-
-    PACIENTE ||--o{ PAGO : "realiza"
-    SERVICIO ||--o{ PAGO : "cobra"
-    CITA |o--o{ PAGO : "se paga con"
-    PAGO ||--o| RECIBO : "genera"
 
     PACIENTE ||--|| HISTORIA_CLINICA : "posee"
     HISTORIA_CLINICA ||--o{ ATENCION : "registra"
-    CITA |o--o| ATENCION : "origina"
     DOCTOR |o--o{ ATENCION : "responsable"
     ATENCION ||--o{ CONSTANTES_VITALES : "mide"
     ATENCION ||--o{ DIAGNOSTICO : "concluye"
@@ -34,9 +19,16 @@ erDiagram
     DOCTOR ||--o{ EVOLUCION : "redacta"
     EVOLUCION ||--o{ PRESCRIPCION : "indica"
 
+    PACIENTE ||--o{ PAGO : "realiza"
+    ESPECIALIDAD |o--o{ PAGO : "pago anticipado de"
+    ATENCION |o--o{ PAGO : "se cobra o vincula"
+    PAGO ||--o| RECIBO : "genera"
+    ATENCION ||--o{ CARGO_ATENCION : "acumula"
+    CONCEPTO_COBRO ||--o{ CARGO_ATENCION : "se carga como"
+
     ROL {
         tinyint id_rol PK
-        string nombre UK
+        string nombre UK "ADMIN, ADMISION, ENFERMERIA, DOCTOR, COBROS"
     }
     USUARIO {
         int id_usuario PK
@@ -63,7 +55,6 @@ erDiagram
         date fecha_nacimiento
         char sexo
         string tipo_sangre
-        int id_usuario FK
     }
     CONTACTO_PACIENTE {
         int id_contacto PK
@@ -81,13 +72,7 @@ erDiagram
     ESPECIALIDAD {
         smallint id_especialidad PK
         string nombre UK
-    }
-    SERVICIO {
-        int id_servicio PK
-        smallint id_especialidad FK
-        string nombre
-        smallint duracion_min
-        decimal tarifa
+        bit activa
     }
     DOCTOR {
         int id_doctor PK
@@ -100,52 +85,6 @@ erDiagram
         int id_doctor PK
         smallint id_especialidad PK
     }
-    HORARIO_DOCTOR {
-        int id_horario PK
-        int id_doctor FK
-        tinyint dia_semana
-        time hora_inicio
-        time hora_fin
-    }
-    BLOQUEO_AGENDA {
-        int id_bloqueo PK
-        int id_doctor FK
-        datetime inicio
-        datetime fin
-    }
-    CITA {
-        bigint id_cita PK
-        int id_paciente FK
-        int id_doctor FK
-        int id_servicio FK
-        date fecha
-        time hora_inicio
-        time hora_fin
-        decimal tarifa_aplicada
-        string estado
-    }
-    CITA_BLOQUE {
-        bigint id_cita PK
-        time hora_bloque PK
-        int id_doctor FK
-        date fecha
-    }
-    PAGO {
-        int id_pago PK
-        int id_paciente FK
-        int id_servicio FK
-        bigint id_cita FK
-        decimal monto
-        string metodo
-        string referencia
-        string estado
-        int validado_por FK
-    }
-    RECIBO {
-        int id_recibo PK
-        bigint numero UK
-        int id_pago FK
-    }
     HISTORIA_CLINICA {
         int id_historia PK
         int id_paciente FK
@@ -155,9 +94,8 @@ erDiagram
     ATENCION {
         bigint id_atencion PK
         int id_historia FK
-        bigint id_cita FK
         int id_doctor FK
-        string origen
+        string origen "EMERGENCIA o CONSULTA"
         datetime ingreso_en
         string motivo_consulta
         string condicion_egreso
@@ -185,4 +123,46 @@ erDiagram
         bigint id_evolucion FK
         string medicamento
         string dosis
+    }
+    PAGO {
+        int id_pago PK
+        int id_paciente FK
+        string tipo "ANTICIPADO o ATENCION"
+        smallint id_especialidad FK
+        bigint id_atencion FK
+        decimal monto
+        string metodo "EFECTIVO, TRANSFERENCIA, DEPOSITO, TARJETA"
+        string referencia
+        string estado "PAGADO, ATENDIDO, CANCELADO"
+        int registrado_por FK
+    }
+    RECIBO {
+        int id_recibo PK
+        bigint numero UK
+        int id_pago FK
+    }
+    TARIFA_CONSULTA {
+        smallint id_tarifa PK
+        string nombre UK
+        tinyint dia_desde
+        tinyint dia_hasta
+        time hora_inicio
+        time hora_fin
+        decimal valor
+    }
+    CONCEPTO_COBRO {
+        int id_concepto PK
+        string codigo UK
+        string nombre
+        string categoria
+        decimal valor
+    }
+    CARGO_ATENCION {
+        bigint id_cargo PK
+        bigint id_atencion FK
+        int id_concepto FK
+        decimal cantidad
+        decimal valor_unitario
+        decimal total
+        bit anulado
     }
