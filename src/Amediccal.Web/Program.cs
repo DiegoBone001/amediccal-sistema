@@ -2,6 +2,7 @@ using Amediccal.Web.Data;
 using Amediccal.Web.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Amediccal.Web.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -38,6 +39,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         opciones.SlidingExpiration = true;
     });
 
+builder.Services.Configure<OpcionesSeguridad>(builder.Configuration.GetSection("Seguridad"));
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
