@@ -53,7 +53,7 @@ public class CuentaController : Controller
         {
             _logger.LogWarning("Intento de inicio de sesión fallido.");
             modelo.Clave = string.Empty;
-            ModelState.AddModelError(string.Empty, "Usuario o clave incorrectos.");
+            ModelState.AddModelError(string.Empty, "Usuario o clave incorrectos, o la cuenta está bloqueada temporalmente.");
             return View(modelo);
         }
 
