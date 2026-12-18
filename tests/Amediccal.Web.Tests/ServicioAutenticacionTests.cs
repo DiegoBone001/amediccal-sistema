@@ -2,6 +2,7 @@ using Amediccal.Web.Data;
 using Amediccal.Web.Models;
 using Amediccal.Web.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Amediccal.Web.Tests;
 
@@ -26,7 +27,7 @@ public class ServicioAutenticacionTests
         contexto.Usuarios.AddRange(activo, inactivo);
         contexto.SaveChanges();
 
-        return new ServicioAutenticacion(contexto, claves);
+        return new ServicioAutenticacion(contexto, claves, Options.Create(new OpcionesSeguridad()));
     }
 
     [Fact]
