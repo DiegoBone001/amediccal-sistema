@@ -40,6 +40,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.Configure<OpcionesSeguridad>(builder.Configuration.GetSection("Seguridad"));
+builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
