@@ -26,12 +26,16 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 {
     builder.Services.AddDbContext<AmediccalDbContext>(
         options => options.UseSqlServer(connectionString));
+
+    // Estos servicios necesitan la base; sin ella el login muestra un aviso.
+    builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
+    builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
+    builder.Services.AddScoped<IServicioSesion, ServicioSesion>();
 }
 
 builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 builder.Services.AddSingleton<IServicioClaves, ServicioClaves>();
 
-builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>
     {
@@ -43,11 +47,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         opciones.ExpireTimeSpan = TimeSpan.FromHours(8);
         opciones.SlidingExpiration = true;
         // En cada petición se comprueba que el usuario siga activo y que su
-        // clave y rol no hayan cambiado desde que inició sesión.
+        // clave y rol no hayan cambiado desde que inició sesión. Sin base de
+        // datos no se puede comprobar, así que la sesión se rechaza.
         opciones.Events.OnValidatePrincipal = async contexto =>
         {
             var sesion = contexto.HttpContext.RequestServices.GetService<IServicioSesion>();
-            if (sesion is not null && !await sesion.EsValidaAsync(contexto.Principal))
+            if (sesion is null || !await sesion.EsValidaAsync(contexto.Principal))
             {
                 contexto.RejectPrincipal();
                 await contexto.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -56,8 +61,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.Configure<OpcionesSeguridad>(builder.Configuration.GetSection("Seguridad"));
-builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
-builder.Services.AddScoped<IServicioSesion, ServicioSesion>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -11,10 +11,15 @@ namespace Amediccal.Web.Controllers;
 [AllowAnonymous]
 public class CuentaController : Controller
 {
-    private readonly IServicioAutenticacion _autenticacion;
+    private const string MensajeSinBase =
+        "No se puede iniciar sesión: la base de datos no está configurada. Avise al administrador del sistema.";
+
+    private readonly IServicioAutenticacion? _autenticacion;
     private readonly ILogger<CuentaController> _logger;
 
-    public CuentaController(IServicioAutenticacion autenticacion, ILogger<CuentaController> logger)
+    // La autenticación es opcional: si la base no está configurada no se
+    // registra, y el login muestra un aviso en lugar de un error 500.
+    public CuentaController(ILogger<CuentaController> logger, IServicioAutenticacion? autenticacion = null)
     {
         _autenticacion = autenticacion;
         _logger = logger;
@@ -26,6 +31,11 @@ public class CuentaController : Controller
         if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToAction("Index", "Home");
+        }
+
+        if (_autenticacion is null)
+        {
+            ModelState.AddModelError(string.Empty, MensajeSinBase);
         }
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -45,6 +55,14 @@ public class CuentaController : Controller
     {
         if (!ModelState.IsValid)
         {
+            return View(modelo);
+        }
+
+        if (_autenticacion is null)
+        {
+            _logger.LogWarning("Inicio de sesión imposible: la base de datos no está configurada.");
+            modelo.Clave = string.Empty;
+            ModelState.AddModelError(string.Empty, MensajeSinBase);
             return View(modelo);
         }
 
