@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Amediccal.Web.Models;
 using Amediccal.Web.Filters;
+using Microsoft.AspNetCore.Authorization;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -31,6 +32,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IServicioAutenticacion, ServicioAutenticacion>();
     builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
     builder.Services.AddScoped<IServicioSesion, ServicioSesion>();
+    builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
 }
 
 builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
@@ -59,6 +61,13 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             }
         };
     });
+
+builder.Services.AddAuthorization(opciones =>
+{
+    opciones.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});   
 
 builder.Services.Configure<OpcionesSeguridad>(builder.Configuration.GetSection("Seguridad"));
 var app = builder.Build();

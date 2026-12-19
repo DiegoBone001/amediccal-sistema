@@ -1,0 +1,57 @@
+@model IEnumerable<UsuarioFilaViewModel>
+@{
+    ViewData["Title"] = "Usuarios";
+}
+
+<div class="py-4">
+    <div class="module-card">
+        <h1 class="h4 fw-bold mb-1">Usuarios</h1>
+        <p class="text-secondary mb-3">Personas con acceso al sistema.</p>
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success py-2">@mensaje</div>
+        }
+
+        <a class="btn btn-primary mb-3" asp-action="Crear">Crear usuario</a>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Último acceso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        var bloqueado = u.BloqueadoHasta is not null && u.BloqueadoHasta > DateTime.Now;
+                        <tr>
+                            <td class="fw-semibold">@u.NombreUsuario</td>
+                            <td>@u.Correo</td>
+                            <td>@u.Rol</td>
+                            <td>
+                                @if (!u.Activo)
+                                {
+                                    <span class="badge text-bg-secondary">Inactivo</span>
+                                }
+                                else if (bloqueado)
+                                {
+                                    <span class="badge text-bg-warning">Bloqueado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-success">Activo</span>
+                                }
+                            </td>
+                            <td>@(u.UltimoAcceso?.ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

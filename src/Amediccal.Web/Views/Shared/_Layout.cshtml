@@ -55,6 +55,12 @@
                                 </span>
                             </span>
                         </li>
+                    @if (User.IsInRole(NombresRol.Admin))
+                    {
+                        <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Administracion" asp-action="Index">Administración</a>
+                         </li>
+                    }
                         <li class="nav-item ms-lg-3">
                             <form asp-controller="Cuenta" asp-action="Logout" method="post">
                                 <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
