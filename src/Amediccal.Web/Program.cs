@@ -35,7 +35,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(opciones =>
     {
         opciones.LoginPath = "/Cuenta/Login";
-        opciones.AccessDeniedPath = "/Home/HttpStatus?code=403";
+        opciones.AccessDeniedPath = "/Home/AccesoDenegado";
         opciones.Cookie.Name = "Amediccal.Sesion";
         opciones.Cookie.HttpOnly = true;
         opciones.Cookie.SameSite = SameSiteMode.Lax;
