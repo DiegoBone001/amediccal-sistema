@@ -32,7 +32,7 @@ public class HomeController : Controller
         _logger.LogWarning("Respuesta HTTP {Code} mostrada al usuario", code);
         return View(code);
     }
-        [AllowAnonymous]
+    [AllowAnonymous]
     public IActionResult AccesoDenegado()
     {
         Response.StatusCode = StatusCodes.Status403Forbidden;
