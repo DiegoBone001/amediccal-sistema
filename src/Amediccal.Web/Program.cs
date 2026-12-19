@@ -53,6 +53,7 @@ builder.Services.AddAuthorization(opciones =>
 
 builder.Services.Configure<OpcionesSeguridad>(builder.Configuration.GetSection("Seguridad"));
 builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
+builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
