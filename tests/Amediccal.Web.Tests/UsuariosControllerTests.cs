@@ -4,6 +4,7 @@ using Amediccal.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Amediccal.Web.Services;
 
 namespace Amediccal.Web.Tests;
 
@@ -33,8 +34,8 @@ public class UsuariosControllerTests
         contexto.Usuarios.Add(new Usuario { NombreUsuario = "zoila", Correo = "zoila@ejemplo.com", IdRol = 4, ClaveHash = "x" });
         contexto.Usuarios.Add(new Usuario { NombreUsuario = "ana", Correo = "ana@ejemplo.com", IdRol = 4, ClaveHash = "x" });
         await contexto.SaveChangesAsync();
-
-        var controlador = new UsuariosController(contexto);
+        
+        var controlador = new UsuariosController(contexto, new ServicioUsuarios(contexto, new ServicioClaves()));
         var resultado = await controlador.Index();
 
         var vista = Assert.IsType<ViewResult>(resultado);

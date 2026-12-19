@@ -7,6 +7,12 @@
     <div class="module-card">
         <h1 class="h4 fw-bold mb-1">Usuarios</h1>
         <p class="text-secondary mb-3">Personas con acceso al sistema.</p>
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success py-2">@mensaje</div>
+        }
+
+        <a class="btn btn-primary mb-3" asp-action="Crear">Crear usuario</a>
 
         <div class="table-responsive">
             <table class="table align-middle mb-0">
