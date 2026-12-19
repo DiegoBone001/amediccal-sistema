@@ -2,6 +2,7 @@ using Amediccal.Web.Data;
 using Amediccal.Web.Models;
 using Amediccal.Web.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Amediccal.Web.Tests;
 
@@ -31,7 +32,7 @@ public class ServicioCambioClaveTests
         contexto.Usuarios.Add(usuario);
         contexto.SaveChanges();
 
-        return new ServicioCambioClave(contexto, claves);
+        return new ServicioCambioClave(contexto, claves, Options.Create(new OpcionesSeguridad()));
     }
 
     [Fact]
@@ -73,6 +74,37 @@ public class ServicioCambioClaveTests
 
             Assert.NotEmpty(errores);
             Assert.True(usuario.DebeCambiarClave);
+            Assert.True(claves.Verificar(usuario, "Clave_Valida1"));
+        }
+    }
+
+    [Fact]
+    public async Task Una_clave_actual_incorrecta_suma_un_intento_fallido()
+    {
+        var servicio = Preparar(out var contexto, out _, out var usuario);
+        using (contexto)
+        {
+            await servicio.CambiarClaveAsync(usuario.IdUsuario, "Clave_Mala9", "Clave_Nueva26");
+
+            Assert.Equal(1, usuario.IntentosFallidos);
+        }
+    }
+
+    [Fact]
+    public async Task Tras_cinco_claves_actuales_incorrectas_la_cuenta_se_bloquea()
+    {
+        var servicio = Preparar(out var contexto, out var claves, out var usuario);
+        using (contexto)
+        {
+            for (var i = 0; i < 5; i++)
+            {
+                await servicio.CambiarClaveAsync(usuario.IdUsuario, "Clave_Mala9", "Clave_Nueva26");
+            }
+
+            var errores = await servicio.CambiarClaveAsync(usuario.IdUsuario, "Clave_Valida1", "Clave_Nueva26");
+
+            Assert.NotNull(usuario.BloqueadoHasta);
+            Assert.Contains(errores, e => e.Contains("bloqueada"));
             Assert.True(claves.Verificar(usuario, "Clave_Valida1"));
         }
     }
