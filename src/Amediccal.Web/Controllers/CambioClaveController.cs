@@ -12,11 +12,16 @@ namespace Amediccal.Web.Controllers;
 public class CambioClaveController : Controller
 {
     private readonly IServicioCambioClave _servicio;
+    private readonly IServicioSesion _sesion;
     private readonly ILogger<CambioClaveController> _logger;
 
-    public CambioClaveController(IServicioCambioClave servicio, ILogger<CambioClaveController> logger)
+    public CambioClaveController(
+        IServicioCambioClave servicio,
+        IServicioSesion sesion,
+        ILogger<CambioClaveController> logger)
     {
         _servicio = servicio;
+        _sesion = sesion;
         _logger = logger;
     }
 
@@ -52,8 +57,18 @@ public class CambioClaveController : Controller
             return VistaLimpia(modelo);
         }
 
-        // Se emite la cookie de nuevo sin la marca de "debe cambiar la clave".
-        var claims = User.Claims.Where(c => c.Type != TiposDeClaim.DebeCambiarClave);
+        // Se emite la cookie de nuevo sin la marca de "debe cambiar la clave"
+        // y con el sello de la clave nueva (las demás sesiones quedan cerradas).
+        var sello = await _sesion.ObtenerSelloAsync(idUsuario);
+        if (sello is null)
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction("Login", "Cuenta");
+        }
+
+        var claims = User.Claims
+            .Where(c => c.Type != TiposDeClaim.DebeCambiarClave && c.Type != TiposDeClaim.SelloSeguridad)
+            .Append(new Claim(TiposDeClaim.SelloSeguridad, sello));
         var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,

@@ -61,7 +61,8 @@ public class CuentaController : Controller
         {
             new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
             new(ClaimTypes.Name, usuario.NombreUsuario),
-            new(ClaimTypes.Role, usuario.Rol?.Nombre ?? string.Empty)
+            new(ClaimTypes.Role, usuario.Rol?.Nombre ?? string.Empty),
+            new(TiposDeClaim.SelloSeguridad, ServicioSesion.CalcularSello(usuario))
         };
 
         if (usuario.DebeCambiarClave)

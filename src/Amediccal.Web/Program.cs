@@ -1,6 +1,7 @@
 using Amediccal.Web.Data;
 using Amediccal.Web.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Amediccal.Web.Models;
 using Amediccal.Web.Filters;
@@ -41,10 +42,22 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         opciones.Cookie.SameSite = SameSiteMode.Lax;
         opciones.ExpireTimeSpan = TimeSpan.FromHours(8);
         opciones.SlidingExpiration = true;
+        // En cada petición se comprueba que el usuario siga activo y que su
+        // clave y rol no hayan cambiado desde que inició sesión.
+        opciones.Events.OnValidatePrincipal = async contexto =>
+        {
+            var sesion = contexto.HttpContext.RequestServices.GetService<IServicioSesion>();
+            if (sesion is not null && !await sesion.EsValidaAsync(contexto.Principal))
+            {
+                contexto.RejectPrincipal();
+                await contexto.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 builder.Services.Configure<OpcionesSeguridad>(builder.Configuration.GetSection("Seguridad"));
 builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
+builder.Services.AddScoped<IServicioSesion, ServicioSesion>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
