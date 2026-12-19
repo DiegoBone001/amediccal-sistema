@@ -1,4 +1,12 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+@{
+    var nombreSesion = User.Identity?.Name ?? string.Empty;
+    var inicialesSesion = nombreSesion.Length >= 2
+        ? nombreSesion[..2].ToUpperInvariant()
+        : nombreSesion.ToUpperInvariant();
+}
+
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -29,21 +37,32 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavigation">
-                    <ul class="navbar-nav ms-auto app-navigation align-items-lg-center">
+
+                <ul class="navbar-nav ms-auto app-navigation align-items-lg-center">
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {       
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                            
                         </li>
                         <li class="nav-item ms-lg-3">
                             <span class="session-chip" title="Usuario actual">
-                                <span class="session-avatar">AC</span>
+                                <span class="session-avatar">@inicialesSesion</span>
                                 <span>
-                                    <small>Sesión</small>
-                                    <strong>Personal clínico</strong>
+                                    <small>@User.FindFirst(ClaimTypes.Role)?.Value</small>
+                                    <strong>@nombreSesion</strong>
                                 </span>
                             </span>
                         </li>
-                    </ul>
-                </div>
+                        <li class="nav-item ms-lg-3">
+                            <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                                <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+                
             </div>
         </nav>
     </header>

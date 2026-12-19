@@ -1,3 +1,4 @@
+using Amediccal.Web.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Amediccal.Web.Data;
@@ -7,5 +8,37 @@ public sealed class AmediccalDbContext : DbContext
     public AmediccalDbContext(DbContextOptions<AmediccalDbContext> options)
         : base(options)
     {
+    }
+
+    public DbSet<Usuario> Usuarios => Set<Usuario>();
+    public DbSet<Rol> Roles => Set<Rol>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Rol>(rol =>
+        {
+            rol.Property(r => r.IdRol).ValueGeneratedNever();
+            rol.HasIndex(r => r.Nombre).IsUnique();
+        });
+
+        modelBuilder.Entity<Usuario>(usuario =>
+        {
+            usuario.HasIndex(u => u.NombreUsuario).IsUnique();
+            usuario.HasIndex(u => u.Correo).IsUnique();
+
+            // Evita que dos intentos simultáneos pisen el contador de fallos.
+            usuario.Property(u => u.IntentosFallidos).IsConcurrencyToken();
+
+            usuario.Property(u => u.CreadoEn)
+                .HasColumnType("datetime2(0)")
+                .HasDefaultValueSql("SYSDATETIME()");
+            usuario.Property(u => u.BloqueadoHasta).HasColumnType("datetime2(0)");
+            usuario.Property(u => u.UltimoAcceso).HasColumnType("datetime2(0)");
+
+            usuario.HasOne(u => u.Rol)
+                .WithMany(r => r.Usuarios)
+                .HasForeignKey(u => u.IdRol)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

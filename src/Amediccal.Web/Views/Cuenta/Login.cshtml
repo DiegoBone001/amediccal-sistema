@@ -1,0 +1,30 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="module-card">
+            <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
+            <p class="text-secondary mb-3">Solo para el personal autorizado del centro.</p>
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="mb-3">
+                    <label asp-for="NombreUsuario" class="form-label fw-semibold"></label>
+                    <input asp-for="NombreUsuario" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Clave" class="form-label fw-semibold"></label>
+                    <input asp-for="Clave" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Clave" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+            </form>
+        </div>
+    </div>
+</div>
