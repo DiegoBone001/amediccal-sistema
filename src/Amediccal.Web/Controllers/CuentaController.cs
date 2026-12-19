@@ -30,7 +30,7 @@ public class CuentaController : Controller
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
-    
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -63,11 +63,22 @@ public class CuentaController : Controller
             new(ClaimTypes.Name, usuario.NombreUsuario),
             new(ClaimTypes.Role, usuario.Rol?.Nombre ?? string.Empty)
         };
+
+        if (usuario.DebeCambiarClave)
+        {
+            claims.Add(new Claim(TiposDeClaim.DebeCambiarClave, "true"));
+        }
+
         var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identidad));
+
+        if (usuario.DebeCambiarClave)
+        {
+            return RedirectToAction("Index", "CambioClave");
+        }
 
         if (!string.IsNullOrEmpty(modelo.ReturnUrl) && Url.IsLocalUrl(modelo.ReturnUrl))
         {

@@ -3,10 +3,14 @@ using Amediccal.Web.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Amediccal.Web.Models;
+using Amediccal.Web.Filters;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(opciones =>
+{
+    opciones.Filters.Add<ExigirCambioClaveFilter>();
+});
 
 var connectionPassword = builder.Configuration["MSSQL_SA_PASSWORD"];
 var connectionString = builder.Configuration.GetConnectionString("Amediccal");
