@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Amediccal.Web.Models;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Amediccal.Web.Controllers;
 
@@ -17,6 +17,7 @@ public class HomeController : Controller
     [Authorize]
     public IActionResult Index() => View();
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
@@ -25,6 +26,7 @@ public class HomeController : Controller
         return View(new ErrorViewModel { RequestId = requestId });
     }
 
+    [AllowAnonymous]
     public IActionResult HttpStatus(int code)
     {
         _logger.LogWarning("Respuesta HTTP {Code} mostrada al usuario", code);
