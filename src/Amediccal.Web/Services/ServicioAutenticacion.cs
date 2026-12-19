@@ -40,29 +40,23 @@ public sealed class ServicioAutenticacion : IServicioAutenticacion
 
         var ahora = DateTime.Now;
 
-        if (usuario.BloqueadoHasta is not null && usuario.BloqueadoHasta > ahora)
+        if (RegistroIntentosFallidos.EstaBloqueado(usuario, ahora))
         {
             return null;
         }
 
         if (!_claves.Verificar(usuario, clave))
         {
-            usuario.IntentosFallidos++;
-
-            if (usuario.IntentosFallidos >= _opciones.MaxIntentosFallidos)
-            {
-                usuario.BloqueadoHasta = ahora.AddMinutes(_opciones.MinutosBloqueo);
-                usuario.IntentosFallidos = 0;
-            }
-
-            await _contexto.SaveChangesAsync();
+            await RegistroIntentosFallidos.RegistrarFalloAsync(_contexto, usuario, _opciones, ahora);
             return null;
         }
 
-        usuario.IntentosFallidos = 0;
-        usuario.BloqueadoHasta = null;
-        usuario.UltimoAcceso = ahora;
-        await _contexto.SaveChangesAsync();
+        await RegistroIntentosFallidos.GuardarAsync(_contexto, usuario, u =>
+        {
+            u.IntentosFallidos = 0;
+            u.BloqueadoHasta = null;
+            u.UltimoAcceso = ahora;
+        });
         return usuario;
     }
 }

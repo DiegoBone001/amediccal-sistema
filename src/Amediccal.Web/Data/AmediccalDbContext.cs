@@ -26,6 +26,9 @@ public sealed class AmediccalDbContext : DbContext
             usuario.HasIndex(u => u.NombreUsuario).IsUnique();
             usuario.HasIndex(u => u.Correo).IsUnique();
 
+            // Evita que dos intentos simultáneos pisen el contador de fallos.
+            usuario.Property(u => u.IntentosFallidos).IsConcurrencyToken();
+
             usuario.Property(u => u.CreadoEn)
                 .HasColumnType("datetime2(0)")
                 .HasDefaultValueSql("SYSDATETIME()");
