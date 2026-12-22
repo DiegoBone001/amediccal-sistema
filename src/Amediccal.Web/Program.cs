@@ -33,6 +33,7 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
     builder.Services.AddScoped<IServicioSesion, ServicioSesion>();
     builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
+    builder.Services.AddScoped<IServicioEstadoUsuarios, ServicioEstadoUsuarios>();
 }
 
 builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
