@@ -59,7 +59,7 @@
                                         </form>
                                     }
 
-                                                                        @if (u.Activo)
+                                    @if (u.Activo)
                                     {
                                         var esMiCuenta = string.Equals(
                                             u.NombreUsuario, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
@@ -71,6 +71,12 @@
                                         }
                                         else
                                         {
+                                            <form asp-controller="RestablecerClave" asp-action="Restablecer" method="post"
+                                                  onsubmit="return confirm('¿Restablecer la clave de @u.NombreUsuario? Se generará una clave temporal.');">
+                                                <input type="hidden" name="id" value="@u.IdUsuario" />
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">Restablecer clave</button>
+                                            </form>
+
                                             <form asp-controller="EstadoUsuario" asp-action="Cambiar" method="post"
                                                   onsubmit="return confirm('¿Desactivar a @u.NombreUsuario? No podrá entrar al sistema.');">
                                                 <input type="hidden" name="id" value="@u.IdUsuario" />
