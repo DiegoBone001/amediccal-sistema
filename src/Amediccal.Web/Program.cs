@@ -39,6 +39,8 @@ if (!string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 builder.Services.AddSingleton<IServicioClaves, ServicioClaves>();
 builder.Services.AddScoped<IServicioRestablecerClave, ServicioRestablecerClave>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IServicioBitacora, ServicioBitacora>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>

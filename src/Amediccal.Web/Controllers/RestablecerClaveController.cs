@@ -9,10 +9,12 @@ namespace Amediccal.Web.Controllers;
 public sealed class RestablecerClaveController : Controller
 {
     private readonly IServicioRestablecerClave _servicio;
+    private readonly IServicioBitacora _bitacora;
 
-    public RestablecerClaveController(IServicioRestablecerClave servicio)
+    public RestablecerClaveController(IServicioRestablecerClave servicio, IServicioBitacora bitacora)
     {
         _servicio = servicio;
+        _bitacora = bitacora;
     }
 
     [HttpPost]
@@ -26,6 +28,12 @@ public sealed class RestablecerClaveController : Controller
             TempData["Mensaje"] = string.Join(" ", resultado.Errores);
             return RedirectToAction("Index", "Usuarios");
         }
+
+        await _bitacora.RegistrarAsync(
+            AccionesBitacora.Modificacion,
+            "Usuario",
+            id,
+            $"Se restableció la clave de {resultado.NombreUsuario}.");
 
         return View("ClaveRestablecida", resultado);
     }
