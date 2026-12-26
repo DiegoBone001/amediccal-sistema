@@ -23,6 +23,7 @@
                         <th>Rol</th>
                         <th>Estado</th>
                         <th>Último acceso</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -36,18 +37,58 @@
                             <td>
                                 @if (!u.Activo)
                                 {
-                                    <span class="badge text-bg-secondary">Inactivo</span>
+                                    <span class="badge bg-secondary">Inactivo</span>
                                 }
                                 else if (bloqueado)
                                 {
-                                    <span class="badge text-bg-warning">Bloqueado</span>
+                                    <span class="badge bg-warning text-dark">Bloqueado</span>
                                 }
                                 else
                                 {
-                                    <span class="badge text-bg-success">Activo</span>
+                                    <span class="badge bg-success">Activo</span>
                                 }
                             </td>
                             <td>@(u.UltimoAcceso?.ToString("dd/MM/yyyy HH:mm") ?? "Nunca")</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    @if (bloqueado)
+                                    {
+                                        <form asp-controller="EstadoUsuario" asp-action="Desbloquear" method="post">
+                                            <input type="hidden" name="id" value="@u.IdUsuario" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning">Desbloquear</button>
+                                        </form>
+                                    }
+
+                                                                        @if (u.Activo)
+                                    {
+                                        var esMiCuenta = string.Equals(
+                                            u.NombreUsuario, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+
+                                        if (esMiCuenta)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                                                    title="No puedes desactivar tu propia cuenta">Tu cuenta</button>
+                                        }
+                                        else
+                                        {
+                                            <form asp-controller="EstadoUsuario" asp-action="Cambiar" method="post"
+                                                  onsubmit="return confirm('¿Desactivar a @u.NombreUsuario? No podrá entrar al sistema.');">
+                                                <input type="hidden" name="id" value="@u.IdUsuario" />
+                                                <input type="hidden" name="activar" value="false" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Desactivar</button>
+                                            </form>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="EstadoUsuario" asp-action="Cambiar" method="post">
+                                            <input type="hidden" name="id" value="@u.IdUsuario" />
+                                            <input type="hidden" name="activar" value="true" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Activar</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
                         </tr>
                     }
                 </tbody>
