@@ -48,6 +48,22 @@ public sealed class ServicioAutenticacion : IServicioAutenticacion
         if (!_claves.Verificar(usuario, clave))
         {
             await RegistroIntentosFallidos.RegistrarFalloAsync(_contexto, usuario, _opciones, ahora);
+
+            // Si este fallo fue el que bloqueó la cuenta, queda constancia.
+            if (RegistroIntentosFallidos.EstaBloqueado(usuario, ahora))
+            {
+                _contexto.Bitacoras.Add(new Bitacora
+                {
+                    IdUsuario = usuario.IdUsuario,
+                    Accion = AccionesBitacora.LoginFallido,
+                    Entidad = "Usuario",
+                    IdEntidad = usuario.IdUsuario,
+                    Detalle = "Cuenta bloqueada tras varios intentos fallidos.",
+                    FechaHora = ahora
+                });
+                await _contexto.SaveChangesAsync();
+            }
+
             return null;
         }
 

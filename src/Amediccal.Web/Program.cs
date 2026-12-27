@@ -33,10 +33,14 @@ if (!string.IsNullOrWhiteSpace(connectionString))
     builder.Services.AddScoped<IServicioCambioClave, ServicioCambioClave>();
     builder.Services.AddScoped<IServicioSesion, ServicioSesion>();
     builder.Services.AddScoped<IServicioUsuarios, ServicioUsuarios>();
+    builder.Services.AddScoped<IServicioEstadoUsuarios, ServicioEstadoUsuarios>();
 }
 
 builder.Services.AddScoped<IDatabaseHealthService, DatabaseHealthService>();
 builder.Services.AddSingleton<IServicioClaves, ServicioClaves>();
+builder.Services.AddScoped<IServicioRestablecerClave, ServicioRestablecerClave>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IServicioBitacora, ServicioBitacora>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>

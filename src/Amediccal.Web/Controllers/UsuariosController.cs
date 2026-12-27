@@ -13,11 +13,16 @@ public class UsuariosController : Controller
 {
     private readonly AmediccalDbContext _contexto;
     private readonly IServicioUsuarios _usuarios;
+    private readonly IServicioBitacora? _bitacora;
 
-    public UsuariosController(AmediccalDbContext contexto, IServicioUsuarios usuarios)
+    public UsuariosController(
+        AmediccalDbContext contexto,
+        IServicioUsuarios usuarios,
+        IServicioBitacora? bitacora = null)
     {
         _contexto = contexto;
         _usuarios = usuarios;
+        _bitacora = bitacora;
     }
 
     public async Task<IActionResult> Index()
@@ -57,8 +62,30 @@ public class UsuariosController : Controller
 
             if (errores.Count == 0)
             {
+                var nombre = modelo.NombreUsuario.Trim();
+
+                if (_bitacora is not null)
+                {
+                    var idNuevo = await _contexto.Usuarios
+                        .AsNoTracking()
+                        .Where(u => u.NombreUsuario == nombre)
+                        .Select(u => (int?)u.IdUsuario)
+                        .FirstOrDefaultAsync();
+                    var rol = await _contexto.Roles
+                        .AsNoTracking()
+                        .Where(r => r.IdRol == modelo.IdRol)
+                        .Select(r => r.Nombre)
+                        .FirstOrDefaultAsync();
+
+                    await _bitacora.RegistrarAsync(
+                        AccionesBitacora.Creacion,
+                        "Usuario",
+                        idNuevo,
+                        $"Se creó el usuario {nombre} con rol {rol}.");
+                }
+
                 TempData["Mensaje"] =
-                    $"Usuario {modelo.NombreUsuario.Trim()} creado. Deberá cambiar su clave al entrar por primera vez.";
+                    $"Usuario {nombre} creado. Deberá cambiar su clave al entrar por primera vez.";
                 return RedirectToAction(nameof(Index));
             }
 

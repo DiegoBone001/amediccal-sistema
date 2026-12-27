@@ -1,0 +1,16 @@
+@model Amediccal.Web.Services.ResultadoRestablecer
+@{
+    ViewData["Title"] = "Clave restablecida";
+}
+
+<h1 class="h3 mb-3">Clave restablecida</h1>
+
+<div class="alert alert-warning">
+    Esta clave se muestra <strong>una sola vez</strong>. Entrégala a la persona en privado.
+    Al ingresar, el sistema le pedirá que la cambie.
+</div>
+
+<p>Usuario: <strong>@Model.NombreUsuario</strong></p>
+<p>Clave temporal: <code class="fs-4">@Model.ClaveTemporal</code></p>
+
+<a asp-controller="Usuarios" asp-action="Index" class="btn btn-primary">Volver a usuarios</a>

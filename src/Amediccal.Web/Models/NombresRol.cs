@@ -7,7 +7,7 @@ namespace Amediccal.Web.Models;
 public static class NombresRol
 {
     public const string Admin = "ADMIN";
-    public const string Atencion = "ATENCION";
+    public const string Admision = "ADMISION";
     public const string Enfermeria = "ENFERMERIA";
     public const string Doctor = "DOCTOR";
     public const string Cobros = "COBROS";
