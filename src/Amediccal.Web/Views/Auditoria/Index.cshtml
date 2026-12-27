@@ -1,0 +1,76 @@
+@model AuditoriaViewModel
+@{
+    ViewData["Title"] = "Auditoría";
+
+    string NombreAccion(string accion) => accion switch
+    {
+        "LOGIN" => "Ingreso",
+        "LOGIN_FALLIDO" => "Ingreso fallido",
+        "CREACION" => "Creación",
+        "MODIFICACION" => "Modificación",
+        "CONSULTA" => "Consulta",
+        "ANULACION" => "Anulación",
+        _ => accion
+    };
+
+    string ClaseAccion(string accion) => accion switch
+    {
+        "LOGIN_FALLIDO" => "bg-warning text-dark",
+        "CREACION" => "bg-success",
+        "ANULACION" => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="py-4">
+    <div class="module-card">
+        <h1 class="h4 fw-bold mb-1">Auditoría</h1>
+        <p class="text-secondary mb-3">Registro de lo que ocurre en el sistema, del más reciente al más antiguo.</p>
+
+        <a class="btn btn-outline-secondary btn-sm mb-3" asp-controller="Usuarios" asp-action="Index">Volver a usuarios</a>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha y hora</th>
+                        <th>Quién</th>
+                        <th>Acción</th>
+                        <th>Sobre</th>
+                        <th>Detalle</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in Model.Filas)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@f.FechaHora.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td>@(f.Actor ?? "—")</td>
+                            <td><span class="badge @ClaseAccion(f.Accion)">@NombreAccion(f.Accion)</span></td>
+                            <td>@(f.Afectado ?? f.Entidad)</td>
+                            <td>@f.Detalle</td>
+                            <td class="text-nowrap">@f.IpOrigen</td>
+                        </tr>
+                    }
+                    @if (!Model.Filas.Any())
+                    {
+                        <tr><td colspan="6" class="text-secondary">Todavía no hay registros.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex gap-2 mt-3 align-items-center">
+            @if (Model.Pagina > 1)
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a>
+            }
+            <span class="text-secondary">Página @Model.Pagina</span>
+            @if (Model.HayMas)
+            {
+                <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a>
+            }
+        </div>
+    </div>
+</div>
