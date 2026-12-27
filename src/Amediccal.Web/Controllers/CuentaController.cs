@@ -15,13 +15,18 @@ public class CuentaController : Controller
         "No se puede iniciar sesión: la base de datos no está configurada. Avise al administrador del sistema.";
 
     private readonly IServicioAutenticacion? _autenticacion;
+    private readonly IServicioBitacora? _bitacora;
     private readonly ILogger<CuentaController> _logger;
 
-    // La autenticación es opcional: si la base no está configurada no se
-    // registra, y el login muestra un aviso en lugar de un error 500.
-    public CuentaController(ILogger<CuentaController> logger, IServicioAutenticacion? autenticacion = null)
+    // La autenticación y la bitácora son opcionales: si la base no está
+    // configurada no se registran, y el login muestra un aviso en lugar de un error 500.
+    public CuentaController(
+        ILogger<CuentaController> logger,
+        IServicioAutenticacion? autenticacion = null,
+        IServicioBitacora? bitacora = null)
     {
         _autenticacion = autenticacion;
+        _bitacora = bitacora;
         _logger = logger;
     }
 
@@ -70,6 +75,18 @@ public class CuentaController : Controller
         if (usuario is null)
         {
             _logger.LogWarning("Intento de inicio de sesión fallido.");
+
+            // El texto escrito solo se usa para buscar la cuenta; no se guarda.
+            if (_bitacora is not null)
+            {
+                await _bitacora.RegistrarAsync(
+                    AccionesBitacora.LoginFallido,
+                    "Usuario",
+                    null,
+                    "Intento de ingreso fallido.",
+                    modelo.NombreUsuario?.Trim());
+            }
+
             modelo.Clave = string.Empty;
             ModelState.AddModelError(string.Empty, "Usuario o clave incorrectos, o la cuenta está bloqueada temporalmente.");
             return View(modelo);
@@ -93,6 +110,16 @@ public class CuentaController : Controller
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identidad));
+
+        if (_bitacora is not null)
+        {
+            await _bitacora.RegistrarAsync(
+                AccionesBitacora.Login,
+                "Usuario",
+                usuario.IdUsuario,
+                "Ingreso al sistema.",
+                usuario.NombreUsuario);
+        }
 
         if (usuario.DebeCambiarClave)
         {
