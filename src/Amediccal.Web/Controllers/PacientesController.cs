@@ -41,9 +41,6 @@ public class PacientesController : Controller
 
     [HttpGet]
     [Authorize(Roles = NombresRol.Admision)]
-
-    [HttpGet]
-    [Authorize(Roles = NombresRol.Admision)]
     public async Task<IActionResult> ExisteIdentificacion(string? tipo, string? identificacion) =>
         Json(new { idPaciente = await _pacientes.ObtenerIdPorIdentificacionAsync(tipo, identificacion) });
 

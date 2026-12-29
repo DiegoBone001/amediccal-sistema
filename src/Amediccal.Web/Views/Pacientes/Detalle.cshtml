@@ -5,6 +5,11 @@
 
 <div class="py-4">
     <div class="module-card">
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success py-2">@mensaje</div>
+        }
+
         <h1 class="h4 fw-bold mb-3">@Model.Apellidos @Model.Nombres</h1>
 
         <dl class="row mb-4">
@@ -26,6 +31,12 @@
             <dd class="col-sm-9">@(Model.Direccion ?? "—")</dd>
         </dl>
 
-        <a class="btn btn-outline-secondary" asp-action="Index">Volver a pacientes</a>
+        <div class="d-flex gap-2">
+            @if (User.IsInRole(NombresRol.Admision))
+            {
+                <a class="btn btn-primary" asp-controller="Atenciones" asp-action="Abrir" asp-route-idPaciente="@Model.IdPaciente">Abrir atención</a>
+            }
+            <a class="btn btn-outline-secondary" asp-action="Index">Volver a pacientes</a>
+        </div>
     </div>
 </div>

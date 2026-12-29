@@ -1,0 +1,63 @@
+@model IngresoFormViewModel
+@{
+    ViewData["Title"] = "Abrir atención";
+}
+
+<div class="py-4">
+    <div class="module-card">
+        <h1 class="h4 fw-bold mb-1">Abrir atención</h1>
+        <p class="text-secondary mb-3">Paciente: <strong>@Model.NombrePaciente</strong></p>
+
+        <form method="post" asp-action="Abrir">
+            <input type="hidden" asp-for="IdPaciente" />
+            <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Origen" class="form-label">Origen de la atención</label>
+                    <select asp-for="Origen" class="form-select" required>
+                        <option value="SIN_CITA">Sin cita</option>
+                        <option value="EMERGENCIA">Emergencia</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="FormaLlegada" class="form-label">Forma de llegada</label>
+                    <select asp-for="FormaLlegada" class="form-select">
+                        <option value="">No indicado</option>
+                        <option value="AMBULATORIO">Ambulatorio</option>
+                        <option value="AMBULANCIA">Ambulancia</option>
+                        <option value="OTRO">Otro</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="MotivoConsulta" class="form-label">Motivo de la consulta</label>
+                    <textarea asp-for="MotivoConsulta" class="form-control" rows="3" maxlength="1000" required></textarea>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="FuenteInformacion" class="form-label">Quién da la información</label>
+                    <input asp-for="FuenteInformacion" class="form-control" maxlength="120" placeholder="Paciente, familiar…" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="EntregaPaciente" class="form-label">Quién entrega al paciente</label>
+                    <input asp-for="EntregaPaciente" class="form-control" maxlength="200" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="TelefonoEntrega" class="form-label">Teléfono de esa persona</label>
+                    <input asp-for="TelefonoEntrega" class="form-control" maxlength="20" />
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="EventoExterno" class="form-label">Evento externo (accidente, caída, etc.)</label>
+                    <textarea asp-for="EventoExterno" class="form-control" rows="2" maxlength="1000"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Abrir atención</button>
+                <a class="btn btn-outline-secondary" asp-controller="Pacientes" asp-action="Detalle" asp-route-id="@Model.IdPaciente">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
