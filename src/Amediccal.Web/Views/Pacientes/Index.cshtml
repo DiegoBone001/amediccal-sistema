@@ -1,0 +1,55 @@
+@model IReadOnlyList<Paciente>
+@{
+    ViewData["Title"] = "Pacientes";
+}
+
+<div class="py-4">
+    <div class="module-card">
+        <h1 class="h4 fw-bold mb-1">Pacientes</h1>
+        <p class="text-secondary mb-3">Busca por cédula, apellidos o nombres.</p>
+
+        @if (TempData["Mensaje"] is string mensaje)
+        {
+            <div class="alert alert-success py-2">@mensaje</div>
+        }
+
+        <form method="get" class="d-flex gap-2 mb-3">
+            <input type="text" name="q" value="@ViewData["Busqueda"]" class="form-control" placeholder="Ej.: 1710034065 o Pérez Juan" />
+            <button type="submit" class="btn btn-outline-primary">Buscar</button>
+            @if (User.IsInRole("ADMISION"))
+            {
+                <a class="btn btn-primary text-nowrap" asp-action="Crear">Registrar paciente</a>
+            }
+        </form>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Identificación</th>
+                        <th>Paciente</th>
+                        <th>Nacimiento</th>
+                        <th>Teléfono</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>@p.Identificacion</td>
+                            <td class="fw-semibold">@p.Apellidos @p.Nombres</td>
+                            <td>@p.FechaNacimiento.ToString("dd/MM/yyyy")</td>
+                            <td>@p.Telefono</td>
+                            <td><a class="btn btn-sm btn-outline-secondary" asp-action="Detalle" asp-route-id="@p.IdPaciente">Ver</a></td>
+                        </tr>
+                    }
+                    @if (Model.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-secondary">No hay pacientes que coincidan.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

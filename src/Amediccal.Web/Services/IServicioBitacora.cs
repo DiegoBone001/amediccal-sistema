@@ -12,5 +12,6 @@ public interface IServicioBitacora
         string entidad,
         long? idEntidad,
         string? detalle,
-        string? nombreActor = null);
+        string? nombreActor = null,
+        int? idPaciente = null);
 }

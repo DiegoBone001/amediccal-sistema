@@ -41,6 +41,7 @@ builder.Services.AddSingleton<IServicioClaves, ServicioClaves>();
 builder.Services.AddScoped<IServicioRestablecerClave, ServicioRestablecerClave>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IServicioBitacora, ServicioBitacora>();
+builder.Services.AddScoped<IServicioPacientes, ServicioPacientes>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>

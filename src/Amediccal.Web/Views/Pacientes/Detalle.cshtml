@@ -1,0 +1,31 @@
+@model Paciente
+@{
+    ViewData["Title"] = "Paciente";
+}
+
+<div class="py-4">
+    <div class="module-card">
+        <h1 class="h4 fw-bold mb-3">@Model.Apellidos @Model.Nombres</h1>
+
+        <dl class="row mb-4">
+            <dt class="col-sm-3">Identificación</dt>
+            <dd class="col-sm-9">@Model.TipoIdentificacion @Model.Identificacion</dd>
+            <dt class="col-sm-3">Fecha de nacimiento</dt>
+            <dd class="col-sm-9">@Model.FechaNacimiento.ToString("dd/MM/yyyy")</dd>
+            <dt class="col-sm-3">Sexo</dt>
+            <dd class="col-sm-9">@(Model.Sexo == "F" ? "Femenino" : "Masculino")</dd>
+            <dt class="col-sm-3">Tipo de sangre</dt>
+            <dd class="col-sm-9">@(Model.TipoSangre ?? "No indicado")</dd>
+            <dt class="col-sm-3">Estado civil</dt>
+            <dd class="col-sm-9">@(Model.EstadoCivil ?? "No indicado")</dd>
+            <dt class="col-sm-3">Teléfono</dt>
+            <dd class="col-sm-9">@(Model.Telefono ?? "—")</dd>
+            <dt class="col-sm-3">Correo</dt>
+            <dd class="col-sm-9">@(Model.Correo ?? "—")</dd>
+            <dt class="col-sm-3">Dirección</dt>
+            <dd class="col-sm-9">@(Model.Direccion ?? "—")</dd>
+        </dl>
+
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver a pacientes</a>
+    </div>
+</div>

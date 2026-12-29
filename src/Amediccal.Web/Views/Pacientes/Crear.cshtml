@@ -1,0 +1,194 @@
+@model PacienteFormViewModel
+@using Amediccal.Web.Services
+@{
+    ViewData["Title"] = "Registrar paciente";
+}
+
+<div class="py-4">
+    <div class="module-card">
+        <h1 class="h4 fw-bold mb-1">Registrar paciente</h1>
+        <p class="text-secondary mb-3">Primero escribe la identificación. Los demás datos se habilitan cuando sea válida y el paciente no esté registrado.</p>
+
+        <form method="post" asp-action="Crear">
+            <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <label asp-for="TipoIdentificacion" class="form-label">Tipo de identificación</label>
+                    <select asp-for="TipoIdentificacion" class="form-select"
+                            asp-items="@(new SelectList(ServicioPacientes.TiposIdentificacion))"></select>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Identificacion" class="form-label">Identificación</label>
+                    <input asp-for="Identificacion" class="form-control" maxlength="20" required autocomplete="off" />
+                    <div id="avisoIdentificacion" class="small mt-1"></div>
+                </div>
+            </div>
+
+            <fieldset id="datosPaciente" disabled="@(string.IsNullOrWhiteSpace(Model.Identificacion))">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Apellidos" class="form-label">Apellidos</label>
+                        <input asp-for="Apellidos" class="form-control" maxlength="80" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Nombres" class="form-label">Nombres</label>
+                        <input asp-for="Nombres" class="form-control" maxlength="80" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                        <input asp-for="FechaNacimiento" type="date" class="form-control" required />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="Sexo" class="form-label">Sexo</label>
+                        <select asp-for="Sexo" class="form-select" required>
+                            <option value="">Seleccione…</option>
+                            <option value="F">Femenino</option>
+                            <option value="M">Masculino</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="TipoSangre" class="form-label">Tipo de sangre</label>
+                        <select asp-for="TipoSangre" class="form-select"
+                                asp-items="@(new SelectList(ServicioPacientes.TiposSangre))">
+                            <option value="">No indicado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="EstadoCivil" class="form-label">Estado civil</label>
+                        <select asp-for="EstadoCivil" class="form-select"
+                                asp-items="@(new SelectList(ServicioPacientes.EstadosCiviles))">
+                            <option value="">No indicado</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Telefono" class="form-label">Teléfono</label>
+                        <input asp-for="Telefono" class="form-control" maxlength="20" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Correo" class="form-label">Correo</label>
+                        <input asp-for="Correo" class="form-control" maxlength="120" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Direccion" class="form-label">Dirección</label>
+                        <input asp-for="Direccion" class="form-control" maxlength="200" />
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+                </div>
+            </fieldset>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const tipo = document.getElementById('TipoIdentificacion');
+        const campo = document.getElementById('Identificacion');
+        const aviso = document.getElementById('avisoIdentificacion');
+        const datos = document.getElementById('datosPaciente');
+        let consulta = 0;
+
+        function cedulaValida(c) {
+            if (!/^\d{10}$/.test(c)) return false;
+            const provincia = parseInt(c.slice(0, 2), 10);
+            if ((provincia < 1 || provincia > 24) && provincia !== 30) return false;
+            if (parseInt(c[2], 10) >= 6) return false;
+            let suma = 0;
+            for (let i = 0; i < 9; i++) {
+                const digito = parseInt(c[i], 10);
+                let producto = i % 2 === 0 ? digito * 2 : digito;
+                if (producto > 9) producto -= 9;
+                suma += producto;
+            }
+            return ((10 - (suma % 10)) % 10) === parseInt(c[9], 10);
+        }
+
+        function limpiar() {
+            campo.setCustomValidity('');
+            aviso.className = 'small mt-1';
+            aviso.textContent = '';
+        }
+
+        function error(texto) {
+            campo.setCustomValidity(texto);
+            aviso.className = 'text-danger small mt-1';
+            aviso.textContent = texto;
+            datos.disabled = true;
+        }
+
+        function correcto() {
+            campo.setCustomValidity('');
+            aviso.className = 'text-success small mt-1';
+            aviso.textContent = 'Identificación disponible. Completa los datos del paciente.';
+            datos.disabled = false;
+        }
+
+        function yaExiste(id) {
+            campo.setCustomValidity('Ya existe un paciente con esa identificación.');
+            aviso.className = 'text-danger small mt-1';
+            aviso.textContent = 'Ya existe un paciente con esa identificación. ';
+            const enlace = document.createElement('a');
+            enlace.href = '/Pacientes/Detalle/' + encodeURIComponent(id);
+            enlace.textContent = 'Ver ficha';
+            aviso.appendChild(enlace);
+            datos.disabled = true;
+        }
+
+        async function revisar() {
+            const mia = ++consulta;
+            const valor = campo.value.trim();
+
+            if (valor === '') {
+                limpiar();
+                datos.disabled = true;
+                return;
+            }
+
+            if (tipo.value === 'CEDULA' && !cedulaValida(valor)) {
+                error('La cédula no es válida.');
+                return;
+            }
+
+            try {
+                const url = '/Pacientes/ExisteIdentificacion?tipo=' + encodeURIComponent(tipo.value) +
+                            '&identificacion=' + encodeURIComponent(valor);
+                const respuesta = await fetch(url);
+                if (mia !== consulta) return;
+                if (!respuesta.ok) {
+                    error('No se pudo verificar la identificación. Inténtalo de nuevo.');
+                    return;
+                }
+                const resultado = await respuesta.json();
+                if (mia !== consulta) return;
+                if (resultado.idPaciente) {
+                    yaExiste(resultado.idPaciente);
+                } else {
+                    correcto();
+                }
+            } catch (e) {
+                if (mia === consulta) error('No se pudo verificar la identificación. Inténtalo de nuevo.');
+            }
+        }
+
+        campo.addEventListener('input', function () {
+            consulta++;
+            limpiar();
+            datos.disabled = true;
+            if (tipo.value === 'CEDULA' && campo.value.trim().length === 10) {
+                revisar();
+            }
+        });
+        campo.addEventListener('blur', revisar);
+        tipo.addEventListener('change', revisar);
+
+        if (campo.value.trim() !== '') {
+            revisar();
+        }
+    })();
+</script>

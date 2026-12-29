@@ -20,7 +20,8 @@ public sealed class ServicioBitacora : IServicioBitacora
         string entidad,
         long? idEntidad,
         string? detalle,
-        string? nombreActor = null)
+        string? nombreActor = null,
+        int? idPaciente = null)
     {
         if (!AccionesBitacora.Permitidas.Contains(accion))
         {
@@ -45,6 +46,7 @@ public sealed class ServicioBitacora : IServicioBitacora
             Accion = accion,
             Entidad = Recortar(entidad, 40)!,
             IdEntidad = idEntidad,
+            IdPaciente = idPaciente,
             Detalle = Recortar(detalle, 500),
             IpOrigen = Recortar(contextoHttp?.Connection.RemoteIpAddress?.ToString(), 45),
             FechaHora = DateTime.Now
