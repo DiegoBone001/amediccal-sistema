@@ -37,38 +37,42 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNavigation">
-
-                <ul class="navbar-nav ms-auto app-navigation align-items-lg-center">
-
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {       
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
-                            
-                        </li>
-                        <li class="nav-item ms-lg-3">
-                            <span class="session-chip" title="Usuario actual">
-                                <span class="session-avatar">@inicialesSesion</span>
-                                <span>
-                                    <small>@User.FindFirst(ClaimTypes.Role)?.Value</small>
-                                    <strong>@nombreSesion</strong>
+                    <ul class="navbar-nav ms-auto app-navigation align-items-lg-center">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                            </li>
+                            @if (User.IsInRole(NombresRol.Admision) || User.IsInRole("ENFERMERIA")
+                                || User.IsInRole("DOCTOR") || User.IsInRole("COBROS"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Pacientes" asp-action="Index">Pacientes</a>
+                                </li>
+                            }
+                            @if (User.IsInRole(NombresRol.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Administracion" asp-action="Index">Administración</a>
+                                </li>
+                            }
+                            <li class="nav-item ms-lg-3">
+                                <span class="session-chip" title="Usuario actual">
+                                    <span class="session-avatar">@inicialesSesion</span>
+                                    <span>
+                                        <small>@User.FindFirst(ClaimTypes.Role)?.Value</small>
+                                        <strong>@nombreSesion</strong>
+                                    </span>
                                 </span>
-                            </span>
-                        </li>
-                    @if (User.IsInRole(NombresRol.Admin))
-                    {
-                        <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Administracion" asp-action="Index">Administración</a>
-                         </li>
-                    }
-                        <li class="nav-item ms-lg-3">
-                            <form asp-controller="Cuenta" asp-action="Logout" method="post">
-                                <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
-                            </form>
-                        </li>
-                    }
-                </ul>
-                
+                            </li>
+                            <li class="nav-item ms-lg-3">
+                                <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                                    <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                </div>
             </div>
         </nav>
     </header>

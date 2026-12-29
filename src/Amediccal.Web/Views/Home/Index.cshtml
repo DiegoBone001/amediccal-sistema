@@ -1,5 +1,10 @@
 ﻿@{
     ViewData["Title"] = "Inicio";
+
+    var puedeVerPacientes = User.IsInRole(NombresRol.Admision) || User.IsInRole("ENFERMERIA")
+                            || User.IsInRole("DOCTOR") || User.IsInRole("COBROS");
+    var enlaceUsuarios = User.IsInRole(NombresRol.Admin) ? Url.Action("Index", "Administracion") : "#";
+    var enlacePacientes = puedeVerPacientes ? Url.Action("Index", "Pacientes") : "#";
 }
 
 <div class="mb-4">
@@ -9,19 +14,23 @@
 
 <div class="row row-cols-1 row-cols-md-2 g-4">
     <div class="col">
-        <a class="module-card" href="#">
+        <a class="module-card" href="@enlaceUsuarios">
             <span class="module-number">Módulo 1</span>
             <h2>Usuarios, roles y auditoría</h2>
             <p>Cuentas del personal, permisos por rol y registro de todo lo que se hace en el sistema.</p>
         </a>
     </div>
+
+
     <div class="col">
-        <a class="module-card" href="#">
+        <a class="module-card" href="@enlacePacientes">
             <span class="module-number">Módulo 2</span>
             <h2>Pacientes y admisión</h2>
             <p>Buscar o registrar al paciente, hacer su ingreso y tomar los signos vitales.</p>
         </a>
     </div>
+    
+
     <div class="col">
         <a class="module-card" href="#">
             <span class="module-number">Módulo 3</span>
@@ -37,3 +46,4 @@
         </a>
     </div>
 </div>
+                
