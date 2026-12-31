@@ -43,6 +43,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IServicioBitacora, ServicioBitacora>();
 builder.Services.AddScoped<IServicioPacientes, ServicioPacientes>();
 builder.Services.AddScoped<IServicioAtenciones, ServicioAtenciones>();
+builder.Services.AddScoped<IServicioSignosVitales, ServicioSignosVitales>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>

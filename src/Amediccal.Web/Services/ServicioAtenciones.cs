@@ -98,12 +98,11 @@ public sealed class ServicioAtenciones : IServicioAtenciones
                 new[] { "El paciente ya tiene una atención abierta hoy." }, null);
         }
 
-        var ahora = DateTime.Now;
         var atencion = new Atencion
         {
             IdHistoria = historia.IdHistoria,
             Origen = origen,
-            IngresoEn = ahora,
+            IngresoEn = DateTime.Now,
             FormaLlegada = llegada,
             FuenteInformacion = fuente,
             EntregaPaciente = entrega,
@@ -113,11 +112,33 @@ public sealed class ServicioAtenciones : IServicioAtenciones
             RegistradoPor = idUsuario
         };
 
+        // La fecha de última atención de la historia la actualiza el trigger de la base.
         _contexto.Atenciones.Add(atencion);
-        
         await _contexto.SaveChangesAsync();
 
         return new ResultadoAbrirAtencion(Array.Empty<string>(), atencion.IdAtencion);
+    }
+
+    public Task<ResumenAtencion?> ObtenerAsync(long idAtencion) =>
+        (from a in _contexto.Atenciones.AsNoTracking()
+         join h in _contexto.HistoriasClinicas.AsNoTracking() on a.IdHistoria equals h.IdHistoria
+         join p in _contexto.Pacientes.AsNoTracking() on h.IdPaciente equals p.IdPaciente
+         where a.IdAtencion == idAtencion
+         select new ResumenAtencion(
+             a.IdAtencion, p.IdPaciente, p.Apellidos + " " + p.Nombres, a.IngresoEn, a.EgresoEn == null))
+        .FirstOrDefaultAsync();
+
+    public Task<ResumenAtencion?> ObtenerAbiertaHoyAsync(int idPaciente)
+    {
+        var hoy = DateTime.Now.Date;
+        return (from a in _contexto.Atenciones.AsNoTracking()
+                join h in _contexto.HistoriasClinicas.AsNoTracking() on a.IdHistoria equals h.IdHistoria
+                join p in _contexto.Pacientes.AsNoTracking() on h.IdPaciente equals p.IdPaciente
+                where p.IdPaciente == idPaciente && a.EgresoEn == null && a.IngresoEn >= hoy
+                orderby a.IngresoEn descending
+                select new ResumenAtencion(
+                    a.IdAtencion, p.IdPaciente, p.Apellidos + " " + p.Nombres, a.IngresoEn, true))
+            .FirstOrDefaultAsync();
     }
 
     private async Task<HistoriaClinica> ObtenerOCrearHistoriaAsync(int idPaciente)

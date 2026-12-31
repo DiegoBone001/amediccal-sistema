@@ -11,11 +11,16 @@ public class PacientesController : Controller
 {
     private readonly IServicioPacientes _pacientes;
     private readonly IServicioBitacora _bitacora;
+    private readonly IServicioAtenciones _atenciones;
 
-    public PacientesController(IServicioPacientes pacientes, IServicioBitacora bitacora)
+    public PacientesController(
+        IServicioPacientes pacientes,
+        IServicioBitacora bitacora,
+        IServicioAtenciones atenciones)
     {
         _pacientes = pacientes;
         _bitacora = bitacora;
+        _atenciones = atenciones;
     }
 
     public async Task<IActionResult> Index(string? q)
@@ -31,6 +36,8 @@ public class PacientesController : Controller
         {
             return NotFound();
         }
+
+        ViewData["AtencionAbierta"] = await _atenciones.ObtenerAbiertaHoyAsync(id);
 
         // Cada vez que alguien abre una ficha queda constancia, sin datos del paciente.
         await _bitacora.RegistrarAsync(

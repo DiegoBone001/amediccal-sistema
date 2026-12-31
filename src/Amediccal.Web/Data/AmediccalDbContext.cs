@@ -16,7 +16,7 @@ public sealed class AmediccalDbContext : DbContext
     public DbSet<Paciente> Pacientes => Set<Paciente>();
     public DbSet<HistoriaClinica> HistoriasClinicas => Set<HistoriaClinica>();
     public DbSet<Atencion> Atenciones => Set<Atencion>();
-
+    public DbSet<ConstantesVitales> SignosVitales => Set<ConstantesVitales>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

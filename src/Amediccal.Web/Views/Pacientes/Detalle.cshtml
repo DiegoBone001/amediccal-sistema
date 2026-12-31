@@ -1,6 +1,9 @@
 @model Paciente
+@using Amediccal.Web.Services
 @{
     ViewData["Title"] = "Paciente";
+    var abierta = ViewData["AtencionAbierta"] as ResumenAtencion;
+    var puedeTomarSignos = User.IsInRole(NombresRol.Admision) || User.IsInRole("ENFERMERIA");
 }
 
 <div class="py-4">
@@ -31,8 +34,19 @@
             <dd class="col-sm-9">@(Model.Direccion ?? "—")</dd>
         </dl>
 
+        @if (abierta is not null)
+        {
+            <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 py-2">
+                <span>Atención abierta desde las @abierta.IngresoEn.ToString("HH:mm").</span>
+                @if (puedeTomarSignos)
+                {
+                    <a class="btn btn-sm btn-primary" asp-controller="SignosVitales" asp-action="Registrar" asp-route-idAtencion="@abierta.IdAtencion">Tomar signos vitales</a>
+                }
+            </div>
+        }
+
         <div class="d-flex gap-2">
-            @if (User.IsInRole(NombresRol.Admision))
+            @if (abierta is null && User.IsInRole(NombresRol.Admision))
             {
                 <a class="btn btn-primary" asp-controller="Atenciones" asp-action="Abrir" asp-route-idPaciente="@Model.IdPaciente">Abrir atención</a>
             }

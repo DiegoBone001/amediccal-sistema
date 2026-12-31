@@ -15,4 +15,8 @@ public sealed record ResultadoAbrirAtencion(IReadOnlyList<string> Errores, long?
 public interface IServicioAtenciones
 {
     Task<ResultadoAbrirAtencion> AbrirAsync(DatosIngreso datos, int idUsuario);
+    Task<ResumenAtencion?> ObtenerAsync(long idAtencion);
+    Task<ResumenAtencion?> ObtenerAbiertaHoyAsync(int idPaciente);
 }
+public sealed record ResumenAtencion(
+    long IdAtencion, int IdPaciente, string NombrePaciente, DateTime IngresoEn, bool Abierta);

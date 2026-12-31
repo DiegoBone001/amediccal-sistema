@@ -1,0 +1,116 @@
+@model SignosFormViewModel
+@{
+    ViewData["Title"] = "Signos vitales";
+    string V(object? valor) => valor?.ToString() ?? "—";
+}
+
+<div class="py-4">
+    <div class="module-card">
+        <h1 class="h4 fw-bold mb-1">Signos vitales</h1>
+        <p class="text-secondary mb-3">Paciente: <strong>@Model.NombrePaciente</strong></p>
+
+        <form method="post" asp-action="Registrar">
+            <input type="hidden" asp-for="IdAtencion" />
+            <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+
+            @if (Model.Avisos.Count > 0)
+            {
+                <div class="alert alert-warning">
+                    <strong>Revisa estos valores:</strong>
+                    <ul class="mb-2">
+                        @foreach (var aviso in Model.Avisos)
+                        {
+                            <li>@aviso</li>
+                        }
+                    </ul>
+                    <div class="form-check">
+                        <input asp-for="Confirmar" class="form-check-input" />
+                        <label asp-for="Confirmar" class="form-check-label">Confirmo que los valores están bien escritos.</label>
+                    </div>
+                </div>
+            }
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label asp-for="PresionSistolica" class="form-label">Presión sistólica (mmHg)</label>
+                    <input asp-for="PresionSistolica" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PresionDiastolica" class="form-label">Presión diastólica (mmHg)</label>
+                    <input asp-for="PresionDiastolica" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="FrecuenciaCardiaca" class="form-label">Frecuencia cardíaca (lpm)</label>
+                    <input asp-for="FrecuenciaCardiaca" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="FrecuenciaRespiratoria" class="form-label">Frecuencia respiratoria (rpm)</label>
+                    <input asp-for="FrecuenciaRespiratoria" type="number" class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="TemperaturaC" class="form-label">Temperatura (°C)</label>
+                    <input asp-for="TemperaturaC" type="text" inputmode="decimal" class="form-control" autocomplete="off" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="SaturacionO2" class="form-label">Saturación de oxígeno (%)</label>
+                    <input asp-for="SaturacionO2" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PesoKg" class="form-label">Peso (kg)</label>
+                    <input asp-for="PesoKg" type="text" inputmode="decimal" class="form-control" autocomplete="off" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="TallaCm" class="form-label">Talla (cm)</label>
+                    <input asp-for="TallaCm" type="text" inputmode="decimal" class="form-control" autocomplete="off" />
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="GlucosaMgdl" class="form-label">Glucosa (mg/dL)</label>
+                    <input asp-for="GlucosaMgdl" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="EscalaGlasgow" class="form-label">Escala de Glasgow (3 a 15)</label>
+                    <input asp-for="EscalaGlasgow" type="number" class="form-control" />
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Guardar signos vitales</button>
+                <a class="btn btn-outline-secondary" asp-controller="Pacientes" asp-action="Detalle" asp-route-id="@Model.IdPaciente">Cancelar</a>
+            </div>
+        </form>
+
+        @if (Model.Anteriores.Count > 0)
+        {
+            <h2 class="h6 fw-bold mt-4">Tomas de esta atención</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Hora</th><th>PA</th><th>FC</th><th>FR</th><th>Temp.</th>
+                            <th>SatO₂</th><th>Peso</th><th>Talla</th><th>Glucosa</th><th>Glasgow</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.Anteriores)
+                        {
+                            <tr>
+                                <td>@t.TomadoEn.ToString("HH:mm")</td>
+                                <td>@V(t.PresionSistolica)/@V(t.PresionDiastolica)</td>
+                                <td>@V(t.FrecuenciaCardiaca)</td>
+                                <td>@V(t.FrecuenciaRespiratoria)</td>
+                                <td>@V(t.TemperaturaC)</td>
+                                <td>@V(t.SaturacionO2)</td>
+                                <td>@V(t.PesoKg)</td>
+                                <td>@V(t.TallaCm)</td>
+                                <td>@V(t.GlucosaMgdl)</td>
+                                <td>@V(t.EscalaGlasgow)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
